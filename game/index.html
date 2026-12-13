@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FLOODLINE: Escape 16 Flooding Mazes with 3 Survival Tools &amp; 48 Medals</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: linear-gradient(160deg, #0b3b5e 0%, #0e5a8a 55%, #1287b8 100%);
+    color: #fff7e6; overflow: hidden; user-select: none; -webkit-user-select: none;
+  }
+  #app { height: 100%; display: flex; flex-direction: column; align-items: center; padding: 8px 10px; gap: 6px; }
+  header { width: 100%; max-width: 1180px; display: flex; align-items: center; gap: 14px; }
+  #logo { font-size: clamp(22px, 3.4vw, 38px); font-weight: 900; letter-spacing: 2px; color: #ffffff;
+          text-shadow: 0 3px 0 #083a5c, 0 0 22px rgba(80,200,255,.65); white-space: nowrap; }
+  #logo span { color: #ffd23f; }
+  #tagline { font-size: clamp(11px, 1.5vw, 15px); font-weight: 700; color: #cdeffd; line-height: 1.25; }
+  #hud { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip { background: rgba(4,42,68,.82); border: 2px solid rgba(140,220,255,.55); border-radius: 12px;
+          padding: 5px 12px; text-align: center; min-width: 78px; }
+  .chip b { display: block; font-size: clamp(15px, 2vw, 21px); color: #fff; line-height: 1.1; }
+  .chip small { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #8fdcff; }
+  .chip.warn b { color: #ffdf5e; }
+  #stage { position: relative; flex: 1; width: 100%; max-width: 1180px; min-height: 0;
+           display: flex; align-items: center; justify-content: center; }
+  #board { background: #fff6df; border-radius: 18px; box-shadow: 0 18px 50px rgba(0,20,40,.55),
+           inset 0 0 0 4px #123a5e; max-width: 100%; max-height: 100%; }
+  #minimap { position: absolute; right: 7.5%; top: 12px; width: 132px; height: 104px;
+             background: rgba(4,42,68,.88); border: 2px solid rgba(140,220,255,.7); border-radius: 12px; }
+  #banner { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+            background: rgba(3,32,54,.55); border-radius: 18px; z-index: 5; }
+  #banner .card { background: #fff6df; color: #123a5e; border-radius: 20px; padding: 26px 38px;
+                  text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); max-width: 74%; }
+  #banner h1 { font-size: clamp(28px, 5vw, 52px); font-weight: 900; letter-spacing: 1px; }
+  #banner p { font-size: clamp(14px, 2.2vw, 20px); font-weight: 700; margin: 8px 0; }
+  #banner .medals { font-size: clamp(30px, 5vw, 48px); letter-spacing: 8px; }
+  #banner button { margin-top: 12px; font-size: 19px; font-weight: 900; padding: 12px 30px; border: 0;
+                   border-radius: 999px; background: #16a34a; color: #fff; cursor: pointer;
+                   box-shadow: 0 6px 0 #0d6e32; }
+  #banner button:active { transform: translateY(4px); box-shadow: 0 2px 0 #0d6e32; }
+  footer { width: 100%; max-width: 1180px; display: flex; align-items: center; gap: 10px; }
+  .tool { flex: 1; display: flex; align-items: center; gap: 10px; background: rgba(4,42,68,.85);
+          border: 2px solid rgba(140,220,255,.5); border-radius: 14px; padding: 7px 14px; cursor: pointer; color: #fff; }
+  .tool .icon { font-size: 26px; }
+  .tool b { font-size: clamp(13px, 1.8vw, 17px); display: block; }
+  .tool small { color: #aee6ff; font-weight: 700; font-size: 11px; }
+  .tool .charges { margin-left: auto; font-size: 22px; font-weight: 900; color: #ffd23f; }
+  .tool.empty { opacity: .42; }
+  .tool.active { border-color: #ffd23f; box-shadow: 0 0 16px rgba(255,210,63,.7); }
+  #rooms { display: flex; gap: 4px; align-items: center; }
+  .roomdot { width: 26px; height: 26px; border-radius: 8px; border: 2px solid rgba(160,225,255,.6);
+             background: rgba(4,42,68,.7); color: #cdeffd; font-size: 12px; font-weight: 900;
+             display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .roomdot.done { background: #16a34a; color: #fff; }
+  .roomdot.now { background: #ffd23f; color: #123a5e; }
+  .roomdot.locked { opacity: .35; cursor: default; }
+  #dpad { position: absolute; left: 12px; bottom: 12px; display: none; z-index: 4;
+          grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); gap: 4px; }
+  #dpad button { font-size: 24px; font-weight: 900; border-radius: 14px; border: 2px solid rgba(140,220,255,.7);
+                 background: rgba(4,42,68,.75); color: #fff; }
+  @media (pointer: coarse) { #dpad { display: grid; } #minimap { width: 96px; height: 76px; } }
+  #hint { font-size: 12px; font-weight: 700; color: #cdeffd; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <div id="logo">FLOOD<span>LINE</span></div>
+      <div id="tagline">Escape 16 flooding mazes &middot; 3 survival tools &middot; 48 medals<br>
+      <span id="chapter">Chapter 1: Shallows</span></div>
+    </div>
+    <div id="hud">
+      <div class="chip"><b id="h-room">1/16</b><small>ROOM</small></div>
+      <div class="chip"><b id="h-time">0:00</b><small>TIME / PAR <span id="h-par">0:00</span></small></div>
+      <div class="chip"><b id="h-steps">0</b><small>STEPS</small></div>
+      <div class="chip"><b id="h-explored">0%</b><small>MAP FILLED</small></div>
+      <div class="chip warn"><b id="h-medals">0/48</b><small>MEDALS</small></div>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="board" width="1120" height="640"></canvas>
+    <canvas id="minimap" width="264" height="208"></canvas>
+    <div id="dpad">
+      <span></span><button data-dir="0,-1">&#9650;</button><span></span>
+      <button data-dir="-1,0">&#9664;</button><span></span><button data-dir="1,0">&#9654;</button>
+      <span></span><button data-dir="0,1">&#9660;</button><span></span>
+    </div>
+    <div id="banner"><div class="card">
+      <h1 id="b-title">ROOM CLEAR!</h1>
+      <div class="medals" id="b-medals"></div>
+      <p id="b-text"></p>
+      <button id="b-next">NEXT ROOM &#9654;</button>
+    </div></div>
+  </div>
+  <footer>
+    <button class="tool" id="tool-freeze"><span class="icon">&#10052;&#65039;</span>
+      <span><b>FREEZE [F]</b><small>stop the water 5s</small></span><span class="charges" id="c-freeze">1</span></button>
+    <button class="tool" id="tool-drill"><span class="icon">&#128295;</span>
+      <span><b>DRILL [X]</b><small>break the wall you face</small></span><span class="charges" id="c-drill">1</span></button>
+    <button class="tool" id="tool-raft"><span class="icon">&#128677;</span>
+      <span><b>RAFT [R]</b><small>cross 5 flooded tiles</small></span><span class="charges" id="c-raft">1</span></button>
+    <div id="rooms"></div>
+  </footer>
+  <div id="hint">WASD / arrows / swipe to run &middot; gold = explored &middot; blue water chases you &middot; reach the green EXIT &middot; [Space] restart room</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
